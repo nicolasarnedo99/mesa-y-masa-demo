@@ -64,12 +64,12 @@ Checked live against the sandbox on 1 December 2026:
 - Typing the co-badged card `5137 2100 0000 0018` makes Flow show "Choose your preferred scheme" with Cartes Bancaires preselected. The two `4010…` test cards show the Cartes Bancaires mark only.
 - The 900 EUR basket pays with the Visa test card.
 - The Mesa y Masa colours apply to the Flow form, and switching country or basket remounts it.
+- The 25 EUR basket pays with the Visa test card and no challenge, using the low-value exemption at authorization.
 - Spain and Portugal show the Visa, Mastercard and Amex marks; France adds Cartes Bancaires. In Spain the co-badged French card is treated as a plain Mastercard, with no scheme choice.
 - With 3D Secure on, the Mastercard challenge card shows a challenge on the 900 EUR basket, and the co-badged French card `5137 2100 0000 0018` pays after the scheme choice. The first five results above were recorded before 3D Secure was switched on.
 
 Not verified:
 
-- Whether the 25 EUR basket now pays without a challenge. With 3D Secure requested, the Visa test card was challenged at 25 EUR even when the exemption was asked for during authentication.
 - The automatic upgrade to 3D Secure when a bank refuses the exemption.
 - MB WAY and Multibanco since 3D Secure was switched on. They were paid before that change.
 - The order confirmation that replaces the form after a payment.
