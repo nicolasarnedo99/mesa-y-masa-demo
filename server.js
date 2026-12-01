@@ -33,4 +33,8 @@ app.post('/api/session', async (req, res) => {
   }
 });
 
-app.listen(new URL(ORIGIN).port, () => console.log(`Mesa y Masa demo on ${ORIGIN}`));
+// Express 5 hands a failed start (port already in use) to this callback instead of throwing.
+app.listen(new URL(ORIGIN).port, (err) => {
+  if (err) throw err;
+  console.log(`Mesa y Masa demo on ${ORIGIN}`);
+});
