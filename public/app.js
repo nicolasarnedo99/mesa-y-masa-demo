@@ -2,6 +2,7 @@
 const message = document.getElementById('message');
 const countryPicker = document.getElementById('country');
 const basketPicker = document.getElementById('basket');
+const again = document.getElementById('again');
 const euros = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
 
 // Mesa y Masa's colours on Checkout.com's form. Card fields keep system fonts (web fonts are not supported there).
@@ -20,6 +21,14 @@ let flow;
 function show(text, ok) {
   message.textContent = text;
   message.className = ok ? 'ok' : 'error';
+}
+
+// Flow leaves the filled-in form on screen after a payment, so the shop replaces it with its own confirmation.
+function confirmOrder(paymentId) {
+  flow?.unmount();
+  flow = undefined;
+  show(`Thank you, your order is confirmed. Payment ID: ${paymentId}`, true);
+  again.hidden = false;
 }
 
 function element(tag, text) {
@@ -58,7 +67,7 @@ async function mountFlow(country, basket) {
       locale: 'en-GB',
       appearance,
       paymentSession,
-      onPaymentCompleted: (_component, payment) => show(`Payment complete. Payment ID: ${payment.id}`, true),
+      onPaymentCompleted: (_component, payment) => confirmOrder(payment.id),
       onError: (_component, error) => show(`Payment problem: ${error.message}`, false),
     });
     flow = checkout.create('flow');
@@ -76,6 +85,7 @@ function load() {
 }
 
 function onPick() {
+  again.hidden = true;
   show('', true);
   load();
 }
@@ -92,9 +102,20 @@ async function init() {
   countryPicker.addEventListener('change', onPick);
   basketPicker.addEventListener('change', onPick);
 
+  again.addEventListener('click', () => {
+    history.replaceState(null, '', '/');
+    onPick();
+  });
+
   // Methods that redirect (3DS, Multibanco) return here with ?status=...&cko-payment-id=...
   const params = new URLSearchParams(location.search);
-  if (params.get('status') === 'succeeded') show(`Payment complete. Payment ID: ${params.get('cko-payment-id')}`, true);
+  for (const input of document.querySelectorAll('.picker input')) {
+    if (input.value === params.get(input.name)) input.checked = true;
+  }
+  if (params.get('status') === 'succeeded') {
+    renderBasket(basketPicker.querySelector(':checked').value);
+    return confirmOrder(params.get('cko-payment-id'));
+  }
   if (params.get('status') === 'failed') show('Payment failed. Try again.', false);
 
   load();

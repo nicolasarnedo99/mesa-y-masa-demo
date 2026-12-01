@@ -30,12 +30,13 @@ Then open http://localhost:3000. The page needs internet access: Flow loads from
 | Method | What to enter |
 | --- | --- |
 | Card (Visa) | `4242 4242 4242 4242`, expiry `12/30`, code `100` |
+| Card with a 3DS challenge (Mastercard) | `5385 3083 6013 5181`, expiry `12/30`, code `100`, then password `Checkout1!` |
 | MB WAY | phone `12345678` (the sandbox fills in `+777`) |
 | Multibanco | any name; in the simulator choose Multibanco, Pay now, leave the PIN blank, Make Payment, then "Back to where you came from" |
 | French co-badged card | `5137 2100 0000 0018`, expiry `12/30`, code `100`. Flow offers Cartes Bancaires or Mastercard. |
 | French card, Cartes Bancaires only | `4010 0617 0000 0021`, expiry `12/30`, code `100` |
 
-The 3DS simulator password, if a challenge appears, is `Checkout1!`.
+Every session asks for 3D Secure. Whether a challenge appears depends on the test card; the simulator password is `Checkout1!`.
 
 ## Demo script
 
@@ -55,7 +56,7 @@ The 3DS simulator password, if a challenge appears, is `Checkout1!`.
 Checked live against the sandbox on 1 December 2026:
 
 - Sessions for Spain, Portugal and France return the expected methods; Portugal adds MB WAY and Multibanco.
-- A Visa test card pays without leaving the page. Flow formats the number and detects the brand on its own. No 3DS challenge appeared at 25 EUR or at 900 EUR.
+- A Visa test card pays without leaving the page. Flow formats the number and detects the brand on its own.
 - MB WAY with the test phone number is captured.
 - Multibanco goes through the simulator, is captured, and returns to the shop.
 - The French test card `4010 0617 0000 0021` is captured and shows as Cartes Bancaires in the dashboard.
@@ -67,6 +68,7 @@ Checked live against the sandbox on 1 December 2026:
 Not verified:
 
 - A completed payment with the co-badged card `5137 2100 0000 0018`. Only typing the number was checked.
-- Any 3DS challenge. None has appeared so far.
+- Anything with 3D Secure switched on. It was added after the payments above, which all ran without it. Still to check: the Visa test card, a challenge with the Mastercard above, and the return to the shop afterwards.
+- The order confirmation that replaces the form after a payment.
 - Google Pay. The button is shown but nobody has paid with it.
 - Browsers other than Chrome, and any network other than the one it was built on.

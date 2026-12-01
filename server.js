@@ -26,7 +26,7 @@ app.post('/api/session', async (req, res) => {
   }
   const amount = BASKETS[basket].items.reduce((sum, [, price]) => sum + price, 0);
   try {
-    res.json(await createSession({ country, amount }));
+    res.json(await createSession({ country, basket, amount }));
   } catch (err) {
     console.error(err.message);
     res.status(502).json({ error: 'Could not create payment session' });

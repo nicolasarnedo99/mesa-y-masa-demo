@@ -7,7 +7,9 @@ if (!CKO_SECRET_KEY || !CKO_PREFIX || !CKO_PROCESSING_CHANNEL_ID) {
 export const ORIGIN = 'http://localhost:3000';
 
 // country is 'ES' | 'PT' | 'FR'; amount is in minor units (2500 = 25.00 EUR).
-export function sessionBody({ country, amount }) {
+export function sessionBody({ country, basket, amount }) {
+  // Redirecting flows (3DS, Multibanco) come back to the shop with the same country and basket selected.
+  const back = (status) => `${ORIGIN}/?${new URLSearchParams({ status, country, basket })}`;
   return {
     amount,
     currency: 'EUR',
@@ -15,8 +17,10 @@ export function sessionBody({ country, amount }) {
     display_name: 'Mesa y Masa',
     processing_channel_id: CKO_PROCESSING_CHANNEL_ID,
     billing: { address: { country } },
-    success_url: `${ORIGIN}/?status=succeeded`,
-    failure_url: `${ORIGIN}/?status=failed`,
+    // Strong customer authentication for EEA cards. The issuer decides whether to challenge; in the sandbox the test card does.
+    '3ds': { enabled: true },
+    success_url: back('succeeded'),
+    failure_url: back('failed'),
   };
 }
 

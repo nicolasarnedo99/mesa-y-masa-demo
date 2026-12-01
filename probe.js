@@ -3,7 +3,7 @@
 import { createSession } from './session.js';
 
 for (const country of ['ES', 'PT', 'FR']) {
-  const session = await createSession({ country, amount: 2500 });
+  const session = await createSession({ country, basket: 'pantry', amount: 2500 });
   const payload = session.payment_session_token?.split(':')[1];
   if (!payload) throw new Error(`No decodable token. Response keys: ${Object.keys(session)}`);
   const { payment_methods } = JSON.parse(Buffer.from(payload, 'base64'));
