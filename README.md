@@ -1,0 +1,70 @@
+# Mesa y Masa checkout demo
+
+A small shop page for the fictional brand Mesa y Masa with Checkout.com's Flow component embedded in it. It creates real payments in a Checkout.com sandbox account. Built for a live demo, not for production.
+
+## Run it
+
+You need Node.js 20.6 or newer and a Checkout.com sandbox account.
+
+```
+npm install
+cp .env.example .env
+```
+
+Open `.env` and fill in `CKO_SECRET_KEY` (scope `payment-sessions`) and `CKO_PUBLIC_KEY` (scopes `payment-sessions:pay` and `vault:tokenization`). `CKO_PREFIX` and `CKO_PROCESSING_CHANNEL_ID` are specific to the sandbox account.
+
+```
+npm start
+```
+
+Then open http://localhost:3000. The page needs internet access: Flow loads from Checkout.com and every payment goes to the sandbox.
+
+`npm run probe` prints the payment methods the sandbox offers for Spain, Portugal and France without opening a browser. Run it first if something looks wrong.
+
+## How it works
+
+`server.js` has one endpoint that matters. `POST /api/session` receives a country and a basket id, looks up the price on the server, and asks Checkout.com for a payment session (`session.js`). `public/app.js` hands that session to Flow and mounts it in the page. The only thing that changes between Spain, Portugal and France is `billing.address.country` in the session request.
+
+## Test data
+
+| Method | What to enter |
+| --- | --- |
+| Card (Visa) | `4242 4242 4242 4242`, expiry `12/30`, code `100` |
+| MB WAY | phone `12345678` (the sandbox fills in `+777`) |
+| Multibanco | any name; in the simulator choose Multibanco, Pay now, leave the PIN blank, Make Payment, then "Back to where you came from" |
+| French co-badged card | `4010 0617 0000 0021`, expiry `12/30`, code `100` |
+
+The 3DS simulator password, if a challenge appears, is `Checkout1!`.
+
+## Demo script
+
+1. Before the meeting: run `npm start`, open the shop in a clean Chrome profile, and open the sandbox dashboard at Payments, Processing, All payments in a second tab.
+2. Show the page. It is Mesa y Masa's own page and colours; the payment form is part of it, not a redirect.
+3. Type the Visa test card slowly. The number groups itself and the Visa mark appears. Nobody picked a card type.
+4. Press Pay. The confirmation appears on the same page.
+5. Switch "Deliver to" to Portugal. MB WAY and Multibanco appear. The page and the code are the same; the server sent a different billing country.
+6. Pay with MB WAY using the test phone number. It completes on the page.
+7. Mention Multibanco: the customer gets a payment reference on a hosted page and comes back to the shop. Show it only if asked.
+8. Switch to France and type the French test card. Cartes Bancaires is a card scheme, so it lives inside the card form rather than as a separate button.
+9. Switch the basket to the pizza oven. The same form takes a 25 EUR and a 900 EUR payment.
+10. Go to the dashboard tab. The payments made a minute ago are listed with their method and status.
+
+## What was verified
+
+Checked live against the sandbox on 1 December 2026:
+
+- Sessions for Spain, Portugal and France return the expected methods; Portugal adds MB WAY and Multibanco.
+- A Visa test card pays without leaving the page. Flow formats the number and detects the brand on its own. No 3DS challenge appeared at 25 EUR.
+- MB WAY with the test phone number is captured.
+- Multibanco goes through the simulator, is captured, and returns to the shop.
+- The French co-badged test card is captured and shows as Cartes Bancaires in the dashboard.
+- All four payments appear under All payments with status Captured and response code 10000.
+
+Not verified:
+
+- The 900 EUR basket.
+- The Mesa y Masa colours on the Flow form.
+- Whether Flow shows a Cartes Bancaires or Visa choice for the French card.
+- Any 3DS challenge.
+- Google Pay. The button is shown but nobody has paid with it.
+- Browsers other than Chrome, and any network other than the one it was built on.
