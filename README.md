@@ -32,7 +32,7 @@ Then open http://localhost:3000. The page needs internet access: Flow loads from
 | Card (Visa) | `4242 4242 4242 4242`, expiry `12/30`, code `100` |
 | Card with a 3DS challenge (Mastercard) | `5385 3083 6013 5181`, expiry `12/30`, code `100`, then password `Checkout1!` |
 | MB WAY | phone `12345678` (the sandbox fills in `+777`) |
-| Multibanco | any name; in the simulator choose Multibanco, Pay now, leave the PIN blank, Make Payment, then "Back to where you came from" |
+| Multibanco | any name, then Pay. The shop redirects to a test page titled "PPRO Mock Authenticator"; press Approve and it returns to the shop. |
 | French co-badged card | `5137 2100 0000 0018`, expiry `12/30`, code `100`. Flow offers Cartes Bancaires or Mastercard. |
 | French card, Cartes Bancaires only | `4010 0617 0000 0021`, expiry `12/30`, code `100` |
 
@@ -67,11 +67,19 @@ Checked live against the sandbox on 1 December 2026:
 - The 25 EUR basket pays with the Visa test card and no challenge, using the low-value exemption at authorization.
 - Spain and Portugal show the Visa, Mastercard and Amex marks; France adds Cartes Bancaires. In Spain the co-badged French card is treated as a plain Mastercard, with no scheme choice.
 - With 3D Secure on, the Mastercard challenge card shows a challenge on the 900 EUR basket, and the co-badged French card `5137 2100 0000 0018` pays after the scheme choice. The first five results above were recorded before 3D Secure was switched on.
+- Recorded run, 1 December, 20:18 to 20:24: after a payment the form is replaced by the order confirmation, and "Start a new order" brings back a fresh form.
+- The 3DS challenge on the 900 EUR basket opens as an overlay on top of the shop page, and the customer returns to the confirmation with the oven still selected.
+- MB WAY completes on the page, after about 45 to 60 seconds on "Approve payment on the MB WAY app".
+- The co-badged French card pays the 25 EUR basket with no challenge; the dashboard shows authorization and capture only.
+- A Multibanco payment that has been started but not yet paid shows as "Deferred Capture" in the dashboard.
+- Multibanco end to end, 20:34 and 20:38: redirect to the test page, Approve, and back on the shop's confirmation with Portugal still selected.
+
+Known problem:
+
+- The return from Multibanco is not reliable. On 1 December at 20:34 and 20:38 the browser came back to the shop after Approve. At 23:16 and 23:19 it stayed on a Checkout.com redirect address and never reached the shop, although both payments show as Captured in the dashboard. The cause is unknown.
 
 Not verified:
 
 - The automatic upgrade to 3D Secure when a bank refuses the exemption.
-- MB WAY and Multibanco since 3D Secure was switched on. They were paid before that change.
-- The order confirmation that replaces the form after a payment.
 - Google Pay. The button is shown but nobody has paid with it.
 - Browsers other than Chrome, and any network other than the one it was built on.
