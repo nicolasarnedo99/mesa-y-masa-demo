@@ -1,5 +1,5 @@
 - [x] step 1: probe the sandbox for ES, PT, FR payment methods
 - [x] step 2: express server with session endpoint, npm start
 - [x] step 3: shop page with Flow mounted, pay with a test card
-- [ ] step 4: country switch, test MB WAY, Multibanco, Cartes Bancaires
-- [ ] step 5: baskets, look, README with demo script and verified list
+- [x] step 4: country switch, test MB WAY, Multibanco, Cartes Bancaires
+- [x] step 5: baskets, look, README with demo script and verified list

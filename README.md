@@ -32,7 +32,8 @@ Then open http://localhost:3000. The page needs internet access: Flow loads from
 | Card (Visa) | `4242 4242 4242 4242`, expiry `12/30`, code `100` |
 | MB WAY | phone `12345678` (the sandbox fills in `+777`) |
 | Multibanco | any name; in the simulator choose Multibanco, Pay now, leave the PIN blank, Make Payment, then "Back to where you came from" |
-| French co-badged card | `4010 0617 0000 0021`, expiry `12/30`, code `100` |
+| French co-badged card | `5137 2100 0000 0018`, expiry `12/30`, code `100`. Flow offers Cartes Bancaires or Mastercard. |
+| French card, Cartes Bancaires only | `4010 0617 0000 0021`, expiry `12/30`, code `100` |
 
 The 3DS simulator password, if a challenge appears, is `Checkout1!`.
 
@@ -45,7 +46,7 @@ The 3DS simulator password, if a challenge appears, is `Checkout1!`.
 5. Switch "Deliver to" to Portugal. MB WAY and Multibanco appear. The page and the code are the same; the server sent a different billing country.
 6. Pay with MB WAY using the test phone number. It completes on the page.
 7. Mention Multibanco: the customer gets a payment reference on a hosted page and comes back to the shop. Show it only if asked.
-8. Switch to France and type the French test card. Cartes Bancaires is a card scheme, so it lives inside the card form rather than as a separate button.
+8. Switch to France and type the co-badged French test card. "Choose your preferred scheme" appears with the Cartes Bancaires and Mastercard marks. Cartes Bancaires is a card scheme, so it lives inside the card form rather than as a separate button.
 9. Switch the basket to the pizza oven. The same form takes a 25 EUR and a 900 EUR payment.
 10. Go to the dashboard tab. The payments made a minute ago are listed with their method and status.
 
@@ -54,17 +55,18 @@ The 3DS simulator password, if a challenge appears, is `Checkout1!`.
 Checked live against the sandbox on 1 December 2026:
 
 - Sessions for Spain, Portugal and France return the expected methods; Portugal adds MB WAY and Multibanco.
-- A Visa test card pays without leaving the page. Flow formats the number and detects the brand on its own. No 3DS challenge appeared at 25 EUR.
+- A Visa test card pays without leaving the page. Flow formats the number and detects the brand on its own. No 3DS challenge appeared at 25 EUR or at 900 EUR.
 - MB WAY with the test phone number is captured.
 - Multibanco goes through the simulator, is captured, and returns to the shop.
-- The French co-badged test card is captured and shows as Cartes Bancaires in the dashboard.
-- All four payments appear under All payments with status Captured and response code 10000.
+- The French test card `4010 0617 0000 0021` is captured and shows as Cartes Bancaires in the dashboard.
+- The first four payments appear under All payments with status Captured and response code 10000.
+- Typing the co-badged card `5137 2100 0000 0018` makes Flow show "Choose your preferred scheme" with Cartes Bancaires preselected. The two `4010…` test cards show the Cartes Bancaires mark only.
+- The 900 EUR basket pays with the Visa test card.
+- The Mesa y Masa colours apply to the Flow form, and switching country or basket remounts it.
 
 Not verified:
 
-- The 900 EUR basket.
-- The Mesa y Masa colours on the Flow form.
-- Whether Flow shows a Cartes Bancaires or Visa choice for the French card.
-- Any 3DS challenge.
+- A completed payment with the co-badged card `5137 2100 0000 0018`. Only typing the number was checked.
+- Any 3DS challenge. None has appeared so far.
 - Google Pay. The button is shown but nobody has paid with it.
 - Browsers other than Chrome, and any network other than the one it was built on.
