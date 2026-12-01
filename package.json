@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "probe": "node --env-file=.env probe.js"
+    "probe": "node --env-file=.env probe.js",
+    "start": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }
