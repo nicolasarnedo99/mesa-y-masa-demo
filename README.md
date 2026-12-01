@@ -36,7 +36,7 @@ Then open http://localhost:3000. The page needs internet access: Flow loads from
 | French co-badged card | `5137 2100 0000 0018`, expiry `12/30`, code `100`. Flow offers Cartes Bancaires or Mastercard. |
 | French card, Cartes Bancaires only | `4010 0617 0000 0021`, expiry `12/30`, code `100` |
 
-Every session asks for 3D Secure. Whether a challenge appears depends on the test card; the simulator password is `Checkout1!`.
+Baskets of 30 EUR or more ask for 3D Secure. Smaller baskets skip it and ask for the low-value exemption at authorization, with an automatic upgrade to 3D Secure if the bank refuses. In the sandbox the test card decides whether a challenge appears; the simulator password is `Checkout1!`.
 
 ## Demo script
 
@@ -47,7 +47,7 @@ Every session asks for 3D Secure. Whether a challenge appears depends on the tes
 5. Switch "Deliver to" to Portugal. MB WAY and Multibanco appear. The page and the code are the same; the server sent a different billing country.
 6. Pay with MB WAY using the test phone number. It completes on the page.
 7. Mention Multibanco: the customer gets a payment reference on a hosted page and comes back to the shop. Show it only if asked.
-8. Switch to France and type the co-badged French test card. "Choose your preferred scheme" appears with the Cartes Bancaires and Mastercard marks. Cartes Bancaires is a card scheme, so it lives inside the card form rather than as a separate button.
+8. Switch to France. The Cartes Bancaires mark joins the other three. Type the co-badged French test card. "Choose your preferred scheme" appears with the Cartes Bancaires and Mastercard marks. Cartes Bancaires is a card scheme, so it lives inside the card form rather than as a separate button.
 9. Switch the basket to the pizza oven. The same form takes a 25 EUR and a 900 EUR payment.
 10. Go to the dashboard tab. The payments made a minute ago are listed with their method and status.
 
@@ -64,11 +64,14 @@ Checked live against the sandbox on 1 December 2026:
 - Typing the co-badged card `5137 2100 0000 0018` makes Flow show "Choose your preferred scheme" with Cartes Bancaires preselected. The two `4010…` test cards show the Cartes Bancaires mark only.
 - The 900 EUR basket pays with the Visa test card.
 - The Mesa y Masa colours apply to the Flow form, and switching country or basket remounts it.
+- Spain and Portugal show the Visa, Mastercard and Amex marks; France adds Cartes Bancaires. In Spain the co-badged French card is treated as a plain Mastercard, with no scheme choice.
+- With 3D Secure on, the Mastercard challenge card shows a challenge on the 900 EUR basket, and the co-badged French card `5137 2100 0000 0018` pays after the scheme choice. The first five results above were recorded before 3D Secure was switched on.
 
 Not verified:
 
-- A completed payment with the co-badged card `5137 2100 0000 0018`. Only typing the number was checked.
-- Anything with 3D Secure switched on. It was added after the payments above, which all ran without it. Still to check: the Visa test card, a challenge with the Mastercard above, and the return to the shop afterwards.
+- Whether the 25 EUR basket now pays without a challenge. With 3D Secure requested, the Visa test card was challenged at 25 EUR even when the exemption was asked for during authentication.
+- The automatic upgrade to 3D Secure when a bank refuses the exemption.
+- MB WAY and Multibanco since 3D Secure was switched on. They were paid before that change.
 - The order confirmation that replaces the form after a payment.
 - Google Pay. The button is shown but nobody has paid with it.
 - Browsers other than Chrome, and any network other than the one it was built on.

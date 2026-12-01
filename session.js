@@ -17,8 +17,9 @@ export function sessionBody({ country, basket, amount }) {
     display_name: 'Mesa y Masa',
     processing_channel_id: CKO_PROCESSING_CHANNEL_ID,
     billing: { address: { country } },
-    // Strong customer authentication for EEA cards. The issuer decides whether to challenge; in the sandbox the test card does.
-    '3ds': { enabled: true },
+    // Strong customer authentication for EEA cards. Under 30 EUR the shop skips 3DS and asks the issuer for the PSD2
+    // low-value exemption at authorization; if the issuer refuses, allow_upgrade retries the payment with 3DS.
+    '3ds': amount < 3000 ? { enabled: false, exemption: 'low_value', allow_upgrade: true } : { enabled: true },
     success_url: back('succeeded'),
     failure_url: back('failed'),
   };

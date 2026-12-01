@@ -66,6 +66,12 @@ async function mountFlow(country, basket) {
       environment: 'sandbox',
       locale: 'en-GB',
       appearance,
+      // Cartes Bancaires is the French domestic scheme, so the shop only offers it to customers in France.
+      componentOptions: {
+        flow: {
+          acceptedCardSchemes: ['visa', 'mastercard', 'american_express', ...(country === 'FR' ? ['cartes_bancaires'] : [])],
+        },
+      },
       paymentSession,
       onPaymentCompleted: (_component, payment) => confirmOrder(payment.id),
       onError: (_component, error) => show(`Payment problem: ${error.message}`, false),
