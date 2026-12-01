@@ -1,0 +1,8 @@
+{
+  "name": "mesa-y-masa-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "probe": "node --env-file=.env probe.js"
+  }
+}
