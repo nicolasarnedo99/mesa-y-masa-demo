@@ -52,7 +52,7 @@ async function mountFlow(country, basket) {
   countryPicker.disabled = basketPicker.disabled = true; // one session at a time, so two mounts never overlap
   try {
     flow?.unmount();
-    const sessionRes = await fetch('/api/session', {
+    const sessionRes = await fetch('api/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ country, basket }),
@@ -97,7 +97,7 @@ function onPick() {
 }
 
 async function init() {
-  config = await fetch('/api/config').then((res) => res.json());
+  config = await fetch('api/config').then((res) => res.json());
   for (const [id, basket] of Object.entries(config.baskets)) {
     const input = document.createElement('input');
     Object.assign(input, { type: 'radio', name: 'basket', value: id, checked: !basketPicker.querySelector('input') });
@@ -109,7 +109,7 @@ async function init() {
   basketPicker.addEventListener('change', onPick);
 
   again.addEventListener('click', () => {
-    history.replaceState(null, '', '/');
+    history.replaceState(null, '', location.pathname);
     onPick();
   });
 

@@ -1,10 +1,11 @@
 // Creates Checkout.com payment sessions. Used by probe.js now and by the server from step 2.
-const { CKO_SECRET_KEY, CKO_PREFIX, CKO_PROCESSING_CHANNEL_ID } = process.env;
+const { CKO_SECRET_KEY, CKO_PREFIX, CKO_PROCESSING_CHANNEL_ID, PUBLIC_URL } = process.env;
 if (!CKO_SECRET_KEY || !CKO_PREFIX || !CKO_PROCESSING_CHANNEL_ID) {
   throw new Error('Set CKO_SECRET_KEY, CKO_PREFIX and CKO_PROCESSING_CHANNEL_ID in .env');
 }
 
-export const ORIGIN = 'http://localhost:3000';
+// Where customers reach the shop. Checkout.com sends them back here after 3DS or Multibanco.
+export const ORIGIN = (PUBLIC_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 
 // country is 'ES' | 'PT' | 'FR'; amount is in minor units (2500 = 25.00 EUR).
 export function sessionBody({ country, basket, amount }) {
