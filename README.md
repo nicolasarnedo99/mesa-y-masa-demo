@@ -74,9 +74,9 @@ Checked live against the sandbox on 1 December 2026:
 - A Multibanco payment that has been started but not yet paid shows as "Deferred Capture" in the dashboard.
 - Multibanco end to end, 20:34 and 20:38: redirect to the test page, Approve, and back on the shop's confirmation with Portugal still selected.
 
-Known problem:
+Known limit of automated runs:
 
-- The return from Multibanco is not reliable. On 1 December at 20:34 and 20:38 the browser came back to the shop after Approve. At 23:16 and 23:19 it stayed on a Checkout.com redirect address and never reached the shop, although both payments show as Captured in the dashboard. The cause is unknown.
+- Driven by hand, Multibanco returned to the shop on 1 December at about 23:54. Driven through a browser automation extension it returned twice (20:34, 20:38) and then failed three times (23:16, 23:19, 23:32): the browser stayed on a Checkout.com redirect address, although each payment was captured. The cause is unknown. Run the Multibanco step by hand.
 
 Not verified:
 
